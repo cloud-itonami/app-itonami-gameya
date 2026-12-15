@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-gameya-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiGameya",
+  "ontologySha256": "392c393c5b2482541f33d5a6d8a71e6362d8e3b50e630569cd377f8afa9c3906",
+  "ontologyMetadataSha256": "66e201535bcdc7dd9900191245885d4beb7fe5725548f208210cf042f871e301",
+  "sdkTreeSha256": "d999c6f726ec6c097855546ce81c64cea105c42d19ed8f5617688077c9469e6b",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "4d1a539d85783a2b0f2f168f7f50bd909d2e74fcbfd6dc20a375cc6df7607a5a"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "44b70f683b6fc6995a4ffc84f693ec371ad4ac5f9fc8d48dd002140bc4cfd2ec"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "267a1e1809b8daa1c232d469cc3aa4b7a075a97218f32cd53e41e6bc91cecbd4"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceCanvasStage.ts",
+      "sha256": "fc6c2993ad782d51bcd1d6bcea5e6d7cff089866730dbe2aee070970707d45e2"
+    },
+    {
+      "path": "sdk/ontology/actions/deployWorkerArtifact.ts",
+      "sha256": "069b8e4861974e4c2df21b3f6badfd0082fcf1463fca494a318807c516c67fe7"
+    },
+    {
+      "path": "sdk/ontology/actions/executeQualityGate.ts",
+      "sha256": "7fa44ef0a7a880aa337489cef343c05091275794347c95f42c7b52fdf42b7180"
+    },
+    {
+      "path": "sdk/ontology/actions/registerBlueprintEntry.ts",
+      "sha256": "4c71adbd2a8f4416bb4bca43170a9dbf9cdfcb337559736ec3d4399adde1ec7a"
+    },
+    {
+      "path": "sdk/ontology/actions/startGameyaSession.ts",
+      "sha256": "494d99cb9c335e4ad703852979308b55ba163e7292b4b6e1e0c91e585bb7857c"
+    },
+    {
+      "path": "sdk/ontology/actions/triggerAgentLoop.ts",
+      "sha256": "9bf267afbed003d026ded1e43cb0870f6c07c728aac28de271c987ed38b1eab1"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "24b12007b790a5a9f8571a462ed4d67f69a129101c391df36c98b5638e30a784"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "6bf1738791d3df701a3620ad1e449865947cb228a93eb73e9e755e6f92ae6f08"
+    },
+    {
+      "path": "sdk/ontology/objects/AgentQualityLoop.ts",
+      "sha256": "e2a1bb04ab7189ab6c59757221dce24dab95dd8e8c8a2b5f97566f40f2fbae79"
+    },
+    {
+      "path": "sdk/ontology/objects/ArcadeGameSession.ts",
+      "sha256": "94519551412a1a0e2482a9131bfa18708ca7010e2cec3fde25707ff1445b588f"
+    },
+    {
+      "path": "sdk/ontology/objects/BlueprintRegistryEntry.ts",
+      "sha256": "ae6b76ce73dd7f10ea3fcb5852b82be25e159a479ed9cc2ccc35620a0e3ebc54"
+    },
+    {
+      "path": "sdk/ontology/objects/CanvasRenderStage.ts",
+      "sha256": "fb35bee61b77deecd85cc4176bcdae06b8237355fa463116250b3df7e0f1c8f0"
+    },
+    {
+      "path": "sdk/ontology/objects/QualityGateRun.ts",
+      "sha256": "46b41ff26bc85157c4cfa079d470bb67add662a67a6bf3c0c29d0b181e8f1643"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerDeployment.ts",
+      "sha256": "2b9ae0655ae706cf739b924b03d88c8eab07d04a6bd7d563d281db2e5e01defe"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
