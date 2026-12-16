@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkerDeployment } from './WorkerDeployment.js';
+import type { ArcadeGameSession } from './ArcadeGameSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,32 @@ import type {
 
 export namespace CanvasRenderStage {
   export type PropertyKeys =
-    | 'canvasLoopFrameCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isStageUnlocked'
-    | 'stageIdentifier'
-    | 'stageName'
-    | 'stageNumber'
+    | 'isRenderComplete'
+    | 'ontologyVerificationState'
+    | 'renderedAt'
+    | 'repositoryAnchorId'
+    | 'stageIndex'
+    | 'stageLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deployment: $SingleLinkAccessor<WorkerDeployment>;
+    readonly parentSession: $SingleLinkAccessor<ArcadeGameSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CanvasLoopFrameCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly canvasLoopFrameCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +76,39 @@ export namespace CanvasRenderStage {
     /**
      *   property status: active
      *
-     *   display name: 'IsStageUnlocked'
+     *   display name: 'IsRenderComplete'
      */
-    readonly isStageUnlocked: $PropType['boolean'] | undefined;
+    readonly isRenderComplete: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StageIdentifier'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly stageIdentifier: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StageName'
+     *   display name: 'RenderedAt'
      */
-    readonly stageName: $PropType['string'] | undefined;
+    readonly renderedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StageNumber'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly stageNumber: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StageIndex'
+     */
+    readonly stageIndex: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StageLabel'
+     */
+    readonly stageLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface CanvasRenderStage extends $ObjectTypeDefinition {
     strictProps: CanvasRenderStage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CanvasRenderStage';
-    description: 'A stage in the three-stage side-scroller canvas rendering loop.';
+    description: 'A discrete rendering stage within the game canvas loop, corresponding to one of the three side-scroller phases.';
     displayName: 'Canvas Render Stage';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface CanvasRenderStage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployment: $ObjectMetadata.Link<WorkerDeployment, false>;
+      parentSession: $ObjectMetadata.Link<ArcadeGameSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,9 @@ export interface CanvasRenderStage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CanvasLoopFrameCount'
+       *   display name: 'CanonicalTargetId'
        */
-      canvasLoopFrameCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +211,39 @@ export interface CanvasRenderStage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsStageUnlocked'
+       *   display name: 'IsRenderComplete'
        */
-      isStageUnlocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRenderComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StageIdentifier'
+       *   display name: 'OntologyVerificationState'
        */
-      stageIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StageName'
+       *   display name: 'RenderedAt'
        */
-      stageName: $PropertyDef<'string', 'nullable', 'single'>;
+      renderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StageNumber'
+       *   display name: 'RepositoryAnchorId'
        */
-      stageNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StageIndex'
+       */
+      stageIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StageLabel'
+       */
+      stageLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

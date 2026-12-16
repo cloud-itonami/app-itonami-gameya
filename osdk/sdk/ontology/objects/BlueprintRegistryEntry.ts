@@ -17,17 +17,18 @@ import type {
 
 export namespace BlueprintRegistryEntry {
   export type PropertyKeys =
-    | 'blueprintIdentifier'
-    | 'blueprintName'
+    | 'blueprintId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainCategory'
+    | 'domainSlug'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isicRev5Code'
+    | 'ontologyVerificationState'
     | 'registeredAt'
-    | 'sourceRevision'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -39,15 +40,15 @@ export namespace BlueprintRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'BlueprintIdentifier'
+     *   display name: 'BlueprintId'
      */
-    readonly blueprintIdentifier: $PropType['string'] | undefined;
+    readonly blueprintId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BlueprintName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly blueprintName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,9 +58,9 @@ export namespace BlueprintRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'DomainCategory'
+     *   display name: 'DomainSlug'
      */
-    readonly domainCategory: $PropType['string'] | undefined;
+    readonly domainSlug: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +94,21 @@ export namespace BlueprintRegistryEntry {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceRevision'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceRevision: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
     strictProps: BlueprintRegistryEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BlueprintRegistryEntry';
-    description: 'A registry entry in the itonami blueprint system classifying the gameya application.';
+    description: 'A catalog entry linking a blueprint to ISIC Rev.5 classification and domain metadata.';
     displayName: 'Blueprint Registry Entry';
     icon: {
       type: 'blueprint';
@@ -153,10 +160,10 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       coveredDeployments: $ObjectMetadata.Link<WorkerDeployment, true>;
@@ -168,15 +175,15 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BlueprintIdentifier'
+       *   display name: 'BlueprintId'
        */
-      blueprintIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      blueprintId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BlueprintName'
+       *   display name: 'CanonicalTargetId'
        */
-      blueprintName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,9 +193,9 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DomainCategory'
+       *   display name: 'DomainSlug'
        */
-      domainCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      domainSlug: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +229,21 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceRevision'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceRevision: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

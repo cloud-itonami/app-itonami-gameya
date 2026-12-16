@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { QualityGateRun } from './QualityGateRun.js';
+import type { WorkerDeployment } from './WorkerDeployment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +17,32 @@ import type {
 
 export namespace AgentQualityLoop {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLoopComplete'
+    | 'isConverged'
     | 'iterationCount'
-    | 'lastPayloadHash'
-    | 'lastRunAt'
-    | 'loopIdentifier'
+    | 'loopStartedAt'
     | 'maxIterations'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly qualityGateRun: $SingleLinkAccessor<QualityGateRun>;
+    readonly hostingDeployment: $SingleLinkAccessor<WorkerDeployment>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +76,9 @@ export namespace AgentQualityLoop {
     /**
      *   property status: active
      *
-     *   display name: 'IsLoopComplete'
+     *   display name: 'IsConverged'
      */
-    readonly isLoopComplete: $PropType['boolean'] | undefined;
+    readonly isConverged: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +88,27 @@ export namespace AgentQualityLoop {
     /**
      *   property status: active
      *
-     *   display name: 'LastPayloadHash'
+     *   display name: 'LoopStartedAt'
      */
-    readonly lastPayloadHash: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastRunAt'
-     */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LoopIdentifier'
-     */
-    readonly loopIdentifier: $PropType['string'] | undefined;
+    readonly loopStartedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'MaxIterations'
      */
     readonly maxIterations: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface AgentQualityLoop extends $ObjectTypeDefinition {
     strictProps: AgentQualityLoop.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AgentQualityLoop';
-    description: 'A LangGraph-driven agent loop that iteratively improves game quality via the /xrpc/ endpoint.';
+    description: 'A LangGraph-driven agent loop that iteratively evaluates and improves game quality via the /xrpc endpoint.';
     displayName: 'Agent Quality Loop';
     icon: {
       type: 'blueprint';
@@ -153,18 +160,24 @@ export interface AgentQualityLoop extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      qualityGateRun: $ObjectMetadata.Link<QualityGateRun, false>;
+      hostingDeployment: $ObjectMetadata.Link<WorkerDeployment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,9 +211,9 @@ export interface AgentQualityLoop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLoopComplete'
+       *   display name: 'IsConverged'
        */
-      isLoopComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isConverged: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +223,27 @@ export interface AgentQualityLoop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastPayloadHash'
+       *   display name: 'LoopStartedAt'
        */
-      lastPayloadHash: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastRunAt'
-       */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LoopIdentifier'
-       */
-      loopIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      loopStartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'MaxIterations'
        */
       maxIterations: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

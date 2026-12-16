@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace startGameyaSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bentoCollected: {
-      displayName: 'BentoCollected';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,29 +53,41 @@ export namespace startGameyaSession {
       nullable: false;
       type: 'string';
     };
-    isSessionActive: {
-      displayName: 'IsSessionActive';
+    isCompleted: {
+      displayName: 'IsCompleted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    masksDodged: {
-      displayName: 'MasksDodged';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    score: {
+      displayName: 'Score';
       multiplicity: false;
       nullable: true;
       type: 'integer';
     };
-    scoreValue: {
-      displayName: 'ScoreValue';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    sessionIdentifier: {
-      displayName: 'SessionIdentifier';
+    sessionName: {
+      displayName: 'SessionName';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +104,10 @@ export namespace startGameyaSession {
   };
 
   /**
-   * Initiates a new play-through of Sky Bento Dash, creating a session record and setting the initial stage to 1.
+   * Creates and initiates a new Sky Bento Dash play session, setting currentStage to 0 and isCompleted to false.
    */
   export interface Params {
-    readonly bentoCollected: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,13 +121,17 @@ export namespace startGameyaSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSessionActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCompleted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly masksDodged?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly scoreValue?: ActionParam.PrimitiveType<'double'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sessionIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly score?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly sessionName: ActionParam.PrimitiveType<'string'>;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace startGameyaSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new play-through of Sky Bento Dash, creating a session record and setting the initial stage to 1.
+     * Creates and initiates a new Sky Bento Dash play session, setting currentStage to 0 and isCompleted to false.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: startGameyaSession.Params,
@@ -140,30 +156,32 @@ export namespace startGameyaSession {
 }
 
 /**
- * Initiates a new play-through of Sky Bento Dash, creating a session record and setting the initial stage to 1.
+ * Creates and initiates a new Sky Bento Dash play session, setting currentStage to 0 and isCompleted to false.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} bentoCollected
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} currentStage
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSessionActive]
- * @param {ActionParam.PrimitiveType<"integer">} [masksDodged]
- * @param {ActionParam.PrimitiveType<"double">} [scoreValue]
- * @param {ActionParam.PrimitiveType<"string">} sessionIdentifier
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCompleted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [score]
+ * @param {ActionParam.PrimitiveType<"string">} sessionName
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface startGameyaSession extends ActionDefinition<startGameyaSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'startGameyaSession';
-    description: 'Initiates a new play-through of Sky Bento Dash, creating a session record and setting the initial stage to 1.';
+    description: 'Creates and initiates a new Sky Bento Dash play session, setting currentStage to 0 and isCompleted to false.';
     displayName: 'Start Gameya Session';
     modifiedEntities: {
       ArcadeGameSession: {

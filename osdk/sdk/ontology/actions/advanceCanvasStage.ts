@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceCanvasStage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    canvasLoopFrameCount: {
-      displayName: 'CanvasLoopFrameCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,29 +47,41 @@ export namespace advanceCanvasStage {
       nullable: false;
       type: 'string';
     };
-    isStageUnlocked: {
-      displayName: 'IsStageUnlocked';
+    isRenderComplete: {
+      displayName: 'IsRenderComplete';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    stageIdentifier: {
-      displayName: 'StageIdentifier';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    stageName: {
-      displayName: 'StageName';
+    renderedAt: {
+      displayName: 'RenderedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    stageNumber: {
-      displayName: 'StageNumber';
+    stageIndex: {
+      displayName: 'StageIndex';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    stageLabel: {
+      displayName: 'StageLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,10 @@ export namespace advanceCanvasStage {
   };
 
   /**
-   * Progresses to the next stage in the three-stage side-scroller, unlocking the subsequent stage if the current one is cleared.
+   * Marks the next render stage as complete and increments the parent session's currentStage.
    */
   export interface Params {
-    readonly canvasLoopFrameCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +113,17 @@ export namespace advanceCanvasStage {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isStageUnlocked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRenderComplete?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly stageIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly stageName: ActionParam.PrimitiveType<'string'>;
+    readonly renderedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly stageNumber: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly stageIndex: ActionParam.PrimitiveType<'integer'>;
+
+    readonly stageLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace advanceCanvasStage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Progresses to the next stage in the three-stage side-scroller, unlocking the subsequent stage if the current one is cleared.
+     * Marks the next render stage as complete and increments the parent session's currentStage.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceCanvasStage.Params,
@@ -132,29 +148,31 @@ export namespace advanceCanvasStage {
 }
 
 /**
- * Progresses to the next stage in the three-stage side-scroller, unlocking the subsequent stage if the current one is cleared.
+ * Marks the next render stage as complete and increments the parent session's currentStage.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [canvasLoopFrameCount]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isStageUnlocked]
- * @param {ActionParam.PrimitiveType<"string">} stageIdentifier
- * @param {ActionParam.PrimitiveType<"string">} stageName
- * @param {ActionParam.PrimitiveType<"integer">} stageNumber
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRenderComplete]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} renderedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} stageIndex
+ * @param {ActionParam.PrimitiveType<"string">} stageLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceCanvasStage extends ActionDefinition<advanceCanvasStage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceCanvasStage';
-    description: 'Progresses to the next stage in the three-stage side-scroller, unlocking the subsequent stage if the current one is cleared.';
+    description: "Marks the next render stage as complete and increments the parent session's currentStage.";
     displayName: 'Advance Canvas Stage';
     modifiedEntities: {
       CanvasRenderStage: {

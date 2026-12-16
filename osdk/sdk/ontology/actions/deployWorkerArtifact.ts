@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployWorkerArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bundleSizeBytes: {
-      displayName: 'BundleSizeBytes';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -26,11 +26,11 @@ export namespace deployWorkerArtifact {
     deployedAt: {
       displayName: 'DeployedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    deploymentIdentifier: {
-      displayName: 'DeploymentIdentifier';
+    deploymentName: {
+      displayName: 'DeploymentName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,8 +47,8 @@ export namespace deployWorkerArtifact {
       nullable: false;
       type: 'string';
     };
-    entryPointPath: {
-      displayName: 'EntryPointPath';
+    entrypointPath: {
+      displayName: 'EntrypointPath';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,11 +65,23 @@ export namespace deployWorkerArtifact {
       nullable: false;
       type: 'string';
     };
-    isDeployed: {
-      displayName: 'IsDeployed';
+    isLive: {
+      displayName: 'IsLive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,49 +95,45 @@ export namespace deployWorkerArtifact {
       nullable: false;
       type: 'string';
     };
-    workerName: {
-      displayName: 'WorkerName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Pushes the app.ts bundle to Cloudflare Workers, updating the deployment record with the new bundle size and timestamp.
+   * Pushes a new worker build to Cloudflare Workers, setting isLive to true and recording the deployment timestamp.
    */
   export interface Params {
-    readonly bundleSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly deployedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deploymentIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly deploymentName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entryPointPath: ActionParam.PrimitiveType<'string'>;
+    readonly entrypointPath: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLive?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly workerName: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Pushes the app.ts bundle to Cloudflare Workers, updating the deployment record with the new bundle size and timestamp.
+     * Pushes a new worker build to Cloudflare Workers, setting isLive to true and recording the deployment timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployWorkerArtifact.Params,
@@ -140,30 +148,31 @@ export namespace deployWorkerArtifact {
 }
 
 /**
- * Pushes the app.ts bundle to Cloudflare Workers, updating the deployment record with the new bundle size and timestamp.
+ * Pushes a new worker build to Cloudflare Workers, setting isLive to true and recording the deployment timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [bundleSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
- * @param {ActionParam.PrimitiveType<"string">} deploymentIdentifier
+ * @param {ActionParam.PrimitiveType<"timestamp">} deployedAt
+ * @param {ActionParam.PrimitiveType<"string">} deploymentName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} entryPointPath
+ * @param {ActionParam.PrimitiveType<"string">} entrypointPath
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployed]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isLive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} workerName
  */
 export interface deployWorkerArtifact extends ActionDefinition<deployWorkerArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployWorkerArtifact';
-    description: 'Pushes the app.ts bundle to Cloudflare Workers, updating the deployment record with the new bundle size and timestamp.';
+    description: 'Pushes a new worker build to Cloudflare Workers, setting isLive to true and recording the deployment timestamp.';
     displayName: 'Deploy Worker Artifact';
     modifiedEntities: {
       WorkerDeployment: {

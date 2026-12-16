@@ -16,6 +16,8 @@ export {
   ArcadeGameSession,
   BlueprintRegistryEntry,
   CanvasRenderStage,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   QualityGateRun,
   WorkerDeployment,
 } from './ontology/objects.js';

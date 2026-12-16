@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ArcadeGameSession } from './ArcadeGameSession.js';
 import type { WorkerDeployment } from './WorkerDeployment.js';
-import type { AgentQualityLoop } from './AgentQualityLoop.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +18,40 @@ import type {
 
 export namespace QualityGateRun {
   export type PropertyKeys =
-    | 'allClearScreenshotPath'
+    | 'allClearScore'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'desktopScreenshotPath'
+    | 'desktopScore'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'gateStatus'
     | 'governanceStatus'
-    | 'mobileScreenshotPath'
-    | 'runIdentifier'
-    | 'summaryJsonPath'
+    | 'mobileScore'
+    | 'ontologyVerificationState'
+    | 'passed'
+    | 'repositoryAnchorId'
+    | 'runTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly agentLoops: AgentQualityLoop.ObjectSet;
-    readonly deployment: $SingleLinkAccessor<WorkerDeployment>;
+    readonly sourceSession: $SingleLinkAccessor<ArcadeGameSession>;
+    readonly validatedDeployments: WorkerDeployment.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllClearScreenshotPath'
+     *   display name: 'AllClearScore'
      */
-    readonly allClearScreenshotPath: $PropType['string'] | undefined;
+    readonly allClearScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,9 +61,9 @@ export namespace QualityGateRun {
     /**
      *   property status: active
      *
-     *   display name: 'DesktopScreenshotPath'
+     *   display name: 'DesktopScore'
      */
-    readonly desktopScreenshotPath: $PropType['string'] | undefined;
+    readonly desktopScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -77,33 +85,39 @@ export namespace QualityGateRun {
     /**
      *   property status: active
      *
-     *   display name: 'GateStatus'
-     */
-    readonly gateStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MobileScreenshotPath'
+     *   display name: 'MobileScore'
      */
-    readonly mobileScreenshotPath: $PropType['string'] | undefined;
+    readonly mobileScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunIdentifier'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runIdentifier: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SummaryJsonPath'
+     *   display name: 'Passed'
      */
-    readonly summaryJsonPath: $PropType['string'] | undefined;
+    readonly passed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunTimestamp'
+     */
+    readonly runTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +160,7 @@ export interface QualityGateRun extends $ObjectTypeDefinition {
     strictProps: QualityGateRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'QualityGateRun';
-    description: 'A single execution of the quality-gate pipeline for the gameya application.';
+    description: 'A single execution of the quality gate script validating desktop, mobile, and all-clear screenshots.';
     displayName: 'Quality Gate Run';
     icon: {
       type: 'blueprint';
@@ -155,14 +169,14 @@ export interface QualityGateRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      agentLoops: $ObjectMetadata.Link<AgentQualityLoop, true>;
-      deployment: $ObjectMetadata.Link<WorkerDeployment, false>;
+      sourceSession: $ObjectMetadata.Link<ArcadeGameSession, false>;
+      validatedDeployments: $ObjectMetadata.Link<WorkerDeployment, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +185,15 @@ export interface QualityGateRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllClearScreenshotPath'
+       *   display name: 'AllClearScore'
        */
-      allClearScreenshotPath: $PropertyDef<'string', 'nullable', 'single'>;
+      allClearScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +203,9 @@ export interface QualityGateRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DesktopScreenshotPath'
+       *   display name: 'DesktopScore'
        */
-      desktopScreenshotPath: $PropertyDef<'string', 'nullable', 'single'>;
+      desktopScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +227,39 @@ export interface QualityGateRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateStatus'
-       */
-      gateStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MobileScreenshotPath'
+       *   display name: 'MobileScore'
        */
-      mobileScreenshotPath: $PropertyDef<'string', 'nullable', 'single'>;
+      mobileScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunIdentifier'
+       *   display name: 'OntologyVerificationState'
        */
-      runIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SummaryJsonPath'
+       *   display name: 'Passed'
        */
-      summaryJsonPath: $PropertyDef<'string', 'nullable', 'single'>;
+      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunTimestamp'
+       */
+      runTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

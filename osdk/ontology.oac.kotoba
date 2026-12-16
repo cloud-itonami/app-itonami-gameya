@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-gameya")
   (:iri-base "https://itonami.cloud/ns/gameya-arcade-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :gameya-arcade-ontology/ArcadeGameSession
     (:extends [:kotoba/Resource])
-    (:implements [:gameya-arcade-ontology/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :gameya-arcade-ontology/entityId)
-    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/sessionIdentifier :gameya-arcade-ontology/currentStage :gameya-arcade-ontology/bentoCollected :gameya-arcade-ontology/masksDodged :gameya-arcade-ontology/scoreValue :gameya-arcade-ontology/isSessionActive])
-    (:invariant "A session must have currentStage between 1 and 3, and isSessionActive must be true while currentStage is less than 3")
-    (:meaning "governs the state transitions of an ArcadeGameSession from creation through stage progression to completion"))
-
-  (class :gameya-arcade-ontology/WorkerDeployment
-    (:extends [:kotoba/Resource])
-    (:implements [:gameya-arcade-ontology/DomainGovernedArtifact])
-    (:primary-key :gameya-arcade-ontology/entityId)
-    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/deploymentIdentifier :gameya-arcade-ontology/workerName :gameya-arcade-ontology/entryPointPath :gameya-arcade-ontology/isDeployed :gameya-arcade-ontology/deployedAt :gameya-arcade-ontology/bundleSizeBytes])
-    (:invariant "If isDeployed is true, then at least one associated QualityGateRun must have gateStatus equal to pass")
-    (:meaning "ensures that every WorkerDeployment has at least one QualityGateRun with a gateStatus of pass before being marked isDeployed"))
-
-  (class :gameya-arcade-ontology/QualityGateRun
-    (:extends [:kotoba/Resource])
-    (:implements [:gameya-arcade-ontology/DomainGovernedArtifact])
-    (:primary-key :gameya-arcade-ontology/entityId)
-    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/runIdentifier :gameya-arcade-ontology/gateStatus :gameya-arcade-ontology/desktopScreenshotPath :gameya-arcade-ontology/mobileScreenshotPath :gameya-arcade-ontology/allClearScreenshotPath :gameya-arcade-ontology/summaryJsonPath])
-    (:invariant "iterationCount must never exceed maxIterations, and if isLoopComplete is true then iterationCount must equal maxIterations")
-    (:meaning "defines the termination conditions for the AgentQualityLoop based on iteration bounds and completion state"))
-
-  (class :gameya-arcade-ontology/AgentQualityLoop
-    (:extends [:kotoba/Resource])
-    (:implements [:gameya-arcade-ontology/DomainGovernedArtifact])
-    (:primary-key :gameya-arcade-ontology/entityId)
-    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/loopIdentifier :gameya-arcade-ontology/iterationCount :gameya-arcade-ontology/maxIterations :gameya-arcade-ontology/isLoopComplete :gameya-arcade-ontology/lastPayloadHash :gameya-arcade-ontology/lastRunAt])
-    (:invariant "A CanvasRenderStage with stageNumber greater than 1 must not have isStageUnlocked true unless the stage with stageNumber minus 1 also has is")
-    (:meaning "enforces the sequential unlock order of CanvasRenderStage within a deployment"))
+    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/sessionName :gameya-arcade-ontology/startedAt :gameya-arcade-ontology/currentStage :gameya-arcade-ontology/score :gameya-arcade-ontology/isCompleted])
+    (:invariant "A session's currentStage must always be in [0, 2] and isCompleted must be false until currentStage equals 2.")
+    (:meaning "Governs the state transitions of an ArcadeGameSession from initiation through stage progression to completion."))
 
   (class :gameya-arcade-ontology/CanvasRenderStage
     (:extends [:kotoba/Resource])
-    (:implements [:gameya-arcade-ontology/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :gameya-arcade-ontology/entityId)
-    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/stageIdentifier :gameya-arcade-ontology/stageNumber :gameya-arcade-ontology/stageName :gameya-arcade-ontology/isStageUnlocked :gameya-arcade-ontology/canvasLoopFrameCount])
-    (:invariant "isicRev5Code must match the pattern of a valid ISIC Rev.5 code (numeric string of 2 to 5 digits)")
-    (:meaning "validates that BlueprintRegistryEntry entries conform to ISIC Rev.5 classification codes"))
+    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/stageIndex :gameya-arcade-ontology/stageLabel :gameya-arcade-ontology/renderedAt :gameya-arcade-ontology/isRenderComplete])
+    (:invariant "Stage indices must be contiguous and monotonically increasing; no stage may be rendered before its predecessor is complete.")
+    (:meaning "Enforces ordered progression of CanvasRenderStage instances within a single ArcadeGameSession."))
+
+  (class :gameya-arcade-ontology/QualityGateRun
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gameya-arcade-ontology/entityId)
+    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/runTimestamp :gameya-arcade-ontology/desktopScore :gameya-arcade-ontology/mobileScore :gameya-arcade-ontology/allClearScore :gameya-arcade-ontology/passed])
+    (:invariant "A deployment cannot be marked isLive unless at least one QualityGateRun with passed=true exists for it.")
+    (:meaning "Controls whether a WorkerDeployment may proceed to live status based on QualityGateRun outcomes."))
 
   (class :gameya-arcade-ontology/BlueprintRegistryEntry
     (:extends [:kotoba/Resource])
-    (:implements [:gameya-arcade-ontology/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :gameya-arcade-ontology/entityId)
-    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/blueprintIdentifier :gameya-arcade-ontology/blueprintName :gameya-arcade-ontology/isicRev5Code :gameya-arcade-ontology/domainCategory :gameya-arcade-ontology/sourceRevision :gameya-arcade-ontology/registeredAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A registry entry in the itonami blueprint system classifying the gameya application."))
+    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/blueprintId :gameya-arcade-ontology/isicRev5Code :gameya-arcade-ontology/domainSlug :gameya-arcade-ontology/registeredAt])
+    (:invariant "egressPermitted must be explicitly set at deployment time and cannot be toggled after isLive becomes true.")
+    (:meaning "Encodes the ADR-2608130100 egress permission policy on WorkerDeployment artifacts."))
 
-  (relation :gameya-arcade-ontology/sessionBelongsToDeployment
+  (class :gameya-arcade-ontology/WorkerDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gameya-arcade-ontology/entityId)
+    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/deploymentName :gameya-arcade-ontology/deployedAt :gameya-arcade-ontology/entrypointPath :gameya-arcade-ontology/isLive])
+    (:invariant "iterationCount must never exceed maxIterations; isConverged can only be true when iterationCount >= 1 and the latest QualityGateRun passed.")
+    (:meaning "Manages the termination condition of an AgentQualityLoop based on iteration bounds and quality stability."))
+
+  (class :gameya-arcade-ontology/AgentQualityLoop
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gameya-arcade-ontology/entityId)
+    (:required [:gameya-arcade-ontology/entityId :gameya-arcade-ontology/loopStartedAt :gameya-arcade-ontology/iterationCount :gameya-arcade-ontology/maxIterations :gameya-arcade-ontology/isConverged])
+    (:invariant "isicRev5Code must match the pattern ^[0-9]{4}$ and domainSlug must be a valid kebab-case path segment.")
+    (:meaning "Ensures that each BlueprintRegistryEntry maps to exactly one ISIC Rev.5 code and domain slug."))
+
+  (relation :gameya-arcade-ontology/sessionHasRenderStage
     (:from :gameya-arcade-ontology/ArcadeGameSession)
-    (:to :gameya-arcade-ontology/WorkerDeployment)
-    (:foreign-key :gameya-arcade-ontology/entityId))
-
-  (relation :gameya-arcade-ontology/deploymentHasQualityGate
-    (:from :gameya-arcade-ontology/WorkerDeployment)
-    (:to :gameya-arcade-ontology/QualityGateRun)
-    (:foreign-key :gameya-arcade-ontology/entityId))
-
-  (relation :gameya-arcade-ontology/qualityGateTriggersAgentLoop
-    (:from :gameya-arcade-ontology/QualityGateRun)
-    (:to :gameya-arcade-ontology/AgentQualityLoop)
-    (:foreign-key :gameya-arcade-ontology/entityId))
-
-  (relation :gameya-arcade-ontology/deploymentContainsStage
-    (:from :gameya-arcade-ontology/WorkerDeployment)
     (:to :gameya-arcade-ontology/CanvasRenderStage)
     (:foreign-key :gameya-arcade-ontology/entityId))
 
-  (relation :gameya-arcade-ontology/blueprintCoversDeployment
+  (relation :gameya-arcade-ontology/sessionTriggersQualityGate
+    (:from :gameya-arcade-ontology/ArcadeGameSession)
+    (:to :gameya-arcade-ontology/QualityGateRun)
+    (:foreign-key :gameya-arcade-ontology/entityId))
+
+  (relation :gameya-arcade-ontology/qualityGateValidatesDeployment
+    (:from :gameya-arcade-ontology/QualityGateRun)
+    (:to :gameya-arcade-ontology/WorkerDeployment)
+    (:foreign-key :gameya-arcade-ontology/entityId))
+
+  (relation :gameya-arcade-ontology/deploymentHostsAgentLoop
+    (:from :gameya-arcade-ontology/WorkerDeployment)
+    (:to :gameya-arcade-ontology/AgentQualityLoop)
+    (:foreign-key :gameya-arcade-ontology/entityId))
+
+  (relation :gameya-arcade-ontology/blueprintEntryCoversDeployment
     (:from :gameya-arcade-ontology/BlueprintRegistryEntry)
     (:to :gameya-arcade-ontology/WorkerDeployment)
     (:foreign-key :gameya-arcade-ontology/entityId))
+
+  (cross-relation :gameya-arcade-ontology/gameyaArcadeOntologyToRepositoryAnchor
+    (:from :gameya-arcade-ontology/ArcadeGameSession)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :gameya-arcade-ontology/repositoryAnchorId))
+
+  (cross-relation :gameya-arcade-ontology/gameyaArcadeOntologyToCanonicalParent
+    (:from :gameya-arcade-ontology/ArcadeGameSession)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :gameya-arcade-ontology/canonicalTargetId))
 
   (action :gameya-arcade-ontology/start-gameya-session
     (:target :gameya-arcade-ontology/ArcadeGameSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new play-through of Sky Bento Dash, creating a session record and setting the initial stage to 1."))
+    (:meaning "Creates and initiates a new Sky Bento Dash play session, setting currentStage to 0 and isCompleted to false."))
 
   (action :gameya-arcade-ontology/advance-canvas-stage
     (:target :gameya-arcade-ontology/CanvasRenderStage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Progresses to the next stage in the three-stage side-scroller, unlocking the subsequent stage if the current one is cleared."))
+    (:meaning "Marks the next render stage as complete and increments the parent session's currentStage."))
 
   (action :gameya-arcade-ontology/execute-quality-gate
     (:target :gameya-arcade-ontology/QualityGateRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the quality-gate.mjs script to capture desktop, mobile, and all-clear screenshots and produce a summary JSON."))
-
-  (action :gameya-arcade-ontology/trigger-agent-loop
-    (:target :gameya-arcade-ontology/AgentQualityLoop)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiates a LangGraph agent-driven quality improvement loop via the /xrpc/ endpoint."))
-
-  (action :gameya-arcade-ontology/deploy-worker-artifact
-    (:target :gameya-arcade-ontology/WorkerDeployment)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Pushes the app.ts bundle to Cloudflare Workers, updating the deployment record with the new bundle size and timestamp."))
+    (:meaning "Runs the quality gate script against desktop, mobile, and all-clear screenshots, recording scores and pass/fail status."))
 
   (action :gameya-arcade-ontology/register-blueprint-entry
     (:target :gameya-arcade-ontology/BlueprintRegistryEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers or updates a blueprint entry in the itonami registry with ISIC Rev.5 classification and domain metadata."))
+    (:meaning "Adds a new blueprint to the registry catalog with ISIC Rev.5 classification and domain metadata."))
+
+  (action :gameya-arcade-ontology/deploy-worker-artifact
+    (:target :gameya-arcade-ontology/WorkerDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Pushes a new worker build to Cloudflare Workers, setting isLive to true and recording the deployment timestamp."))
+
+  (action :gameya-arcade-ontology/trigger-agent-loop
+    (:target :gameya-arcade-ontology/AgentQualityLoop)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a LangGraph agent quality loop via the /xrpc endpoint, starting iteration tracking and validation digest computation."))
 
 )
