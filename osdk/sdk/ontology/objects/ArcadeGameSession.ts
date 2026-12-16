@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkerDeployment } from './WorkerDeployment.js';
+import type { CanvasRenderStage } from './CanvasRenderStage.js';
+import type { QualityGateRun } from './QualityGateRun.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +20,36 @@ import type {
 
 export namespace ArcadeGameSession {
   export type PropertyKeys =
-    | 'bentoCollected'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currentStage'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSessionActive'
-    | 'masksDodged'
-    | 'scoreValue'
-    | 'sessionIdentifier'
+    | 'isCompleted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'score'
+    | 'sessionName'
+    | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sessions: WorkerDeployment.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly qualityGateRuns: QualityGateRun.ObjectSet;
+    readonly renderStages: CanvasRenderStage.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BentoCollected'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bentoCollected: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +89,39 @@ export namespace ArcadeGameSession {
     /**
      *   property status: active
      *
-     *   display name: 'IsSessionActive'
+     *   display name: 'IsCompleted'
      */
-    readonly isSessionActive: $PropType['boolean'] | undefined;
+    readonly isCompleted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MasksDodged'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly masksDodged: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScoreValue'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scoreValue: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionIdentifier'
+     *   display name: 'Score'
      */
-    readonly sessionIdentifier: $PropType['string'] | undefined;
+    readonly score: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionName'
+     */
+    readonly sessionName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +164,7 @@ export interface ArcadeGameSession extends $ObjectTypeDefinition {
     strictProps: ArcadeGameSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ArcadeGameSession';
-    description: 'A single play-through of Sky Bento Dash, tracking stage progression and scoring.';
+    description: 'A single play session of Sky Bento Dash, tracking stage progression and player state.';
     displayName: 'Arcade Game Session';
     icon: {
       type: 'blueprint';
@@ -153,13 +173,16 @@ export interface ArcadeGameSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sessions: $ObjectMetadata.Link<WorkerDeployment, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      qualityGateRuns: $ObjectMetadata.Link<QualityGateRun, true>;
+      renderStages: $ObjectMetadata.Link<CanvasRenderStage, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +191,9 @@ export interface ArcadeGameSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BentoCollected'
+       *   display name: 'CanonicalTargetId'
        */
-      bentoCollected: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +233,39 @@ export interface ArcadeGameSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSessionActive'
+       *   display name: 'IsCompleted'
        */
-      isSessionActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MasksDodged'
+       *   display name: 'OntologyVerificationState'
        */
-      masksDodged: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScoreValue'
+       *   display name: 'RepositoryAnchorId'
        */
-      scoreValue: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionIdentifier'
+       *   display name: 'Score'
        */
-      sessionIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      score: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionName'
+       */
+      sessionName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

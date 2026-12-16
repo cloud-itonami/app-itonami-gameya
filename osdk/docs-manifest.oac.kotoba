@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-gameya
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.gameyaarcadeontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-gameya")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 10257)
+    (:md/sha256 "e9248f467890de244a221c06b1a3504f37c69d0001158b7c25030828be6de5bf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 12326)
+    (:md/sha256 "692b5f9024562b964109ea62b2923adffcc61fe2079e281505c064b16c4dfa0f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "progress.md")
+    (:md/role :doc)
+    (:md/bytes 3790)
+    (:md/sha256 "d5861866504656986a6fd1f15dab2e2843083c37c89e807007fb20c9756f099d"))
+
+)

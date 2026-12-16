@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-canvas-stage": {
       "apiName": "advance-canvas-stage",
-      "description": "Progresses to the next stage in the three-stage side-scroller, unlocking the subsequent stage if the current one is cleared.",
+      "description": "Marks the next render stage as complete and increments the parent session's currentStage.",
       "displayName": "Advance Canvas Stage",
       "operations": [
         {
@@ -11,12 +11,12 @@
         }
       ],
       "parameters": {
-        "canvasLoopFrameCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CanvasLoopFrameCount",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -109,39 +109,57 @@
             }
           }
         },
-        "isStageUnlocked": {
+        "isRenderComplete": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsStageUnlocked",
+          "displayName": "IsRenderComplete",
           "required": false,
           "typeClasses": []
         },
-        "stageIdentifier": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StageIdentifier",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "renderedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RenderedAt",
           "required": true,
           "typeClasses": []
         },
-        "stageName": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StageName",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "stageNumber": {
+        "stageIndex": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "StageNumber",
+          "displayName": "StageIndex",
+          "required": true,
+          "typeClasses": []
+        },
+        "stageLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StageLabel",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +187,7 @@
     },
     "deploy-worker-artifact": {
       "apiName": "deploy-worker-artifact",
-      "description": "Pushes the app.ts bundle to Cloudflare Workers, updating the deployment record with the new bundle size and timestamp.",
+      "description": "Pushes a new worker build to Cloudflare Workers, setting isLive to true and recording the deployment timestamp.",
       "displayName": "Deploy Worker Artifact",
       "operations": [
         {
@@ -178,12 +196,12 @@
         }
       ],
       "parameters": {
-        "bundleSizeBytes": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BundleSizeBytes",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -202,15 +220,15 @@
           },
           "description": "",
           "displayName": "DeployedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "deploymentIdentifier": {
+        "deploymentName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DeploymentIdentifier",
+          "displayName": "DeploymentName",
           "required": true,
           "typeClasses": []
         },
@@ -232,12 +250,12 @@
           "required": true,
           "typeClasses": []
         },
-        "entryPointPath": {
+        "entrypointPath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntryPointPath",
+          "displayName": "EntrypointPath",
           "required": true,
           "typeClasses": []
         },
@@ -303,12 +321,30 @@
             }
           }
         },
-        "isDeployed": {
+        "isLive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDeployed",
+          "displayName": "IsLive",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -329,15 +365,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "workerName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkerName",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-worker-artifact",
@@ -345,7 +372,7 @@
     },
     "execute-quality-gate": {
       "apiName": "execute-quality-gate",
-      "description": "Runs the quality-gate.mjs script to capture desktop, mobile, and all-clear screenshots and produce a summary JSON.",
+      "description": "Runs the quality gate script against desktop, mobile, and all-clear screenshots, recording scores and pass/fail status.",
       "displayName": "Execute Quality Gate",
       "operations": [
         {
@@ -354,12 +381,21 @@
         }
       ],
       "parameters": {
-        "allClearScreenshotPath": {
+        "allClearScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AllClearScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AllClearScreenshotPath",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -372,12 +408,12 @@
           "required": true,
           "typeClasses": []
         },
-        "desktopScreenshotPath": {
+        "desktopScore": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "DesktopScreenshotPath",
+          "displayName": "DesktopScore",
           "required": true,
           "typeClasses": []
         },
@@ -426,15 +462,6 @@
             }
           }
         },
-        "gateStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GateStatus",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -470,31 +497,49 @@
             }
           }
         },
-        "mobileScreenshotPath": {
+        "mobileScore": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "MobileScreenshotPath",
-          "required": false,
-          "typeClasses": []
-        },
-        "runIdentifier": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RunIdentifier",
+          "displayName": "MobileScore",
           "required": true,
           "typeClasses": []
         },
-        "summaryJsonPath": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SummaryJsonPath",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "passed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Passed",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "runTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RunTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -521,7 +566,7 @@
     },
     "register-blueprint-entry": {
       "apiName": "register-blueprint-entry",
-      "description": "Registers or updates a blueprint entry in the itonami registry with ISIC Rev.5 classification and domain metadata.",
+      "description": "Adds a new blueprint to the registry catalog with ISIC Rev.5 classification and domain metadata.",
       "displayName": "Register Blueprint Entry",
       "operations": [
         {
@@ -530,22 +575,22 @@
         }
       ],
       "parameters": {
-        "blueprintIdentifier": {
+        "blueprintId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BlueprintIdentifier",
+          "displayName": "BlueprintId",
           "required": true,
           "typeClasses": []
         },
-        "blueprintName": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BlueprintName",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -557,13 +602,13 @@
           "required": true,
           "typeClasses": []
         },
-        "domainCategory": {
+        "domainSlug": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DomainCategory",
-          "required": false,
+          "displayName": "DomainSlug",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -655,6 +700,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "registeredAt": {
           "dataType": {
             "type": "timestamp"
@@ -664,12 +718,12 @@
           "required": false,
           "typeClasses": []
         },
-        "sourceRevision": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceRevision",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -697,7 +751,7 @@
     },
     "start-gameya-session": {
       "apiName": "start-gameya-session",
-      "description": "Initiates a new play-through of Sky Bento Dash, creating a session record and setting the initial stage to 1.",
+      "description": "Creates and initiates a new Sky Bento Dash play session, setting currentStage to 0 and isCompleted to false.",
       "displayName": "Start Gameya Session",
       "operations": [
         {
@@ -706,13 +760,13 @@
         }
       ],
       "parameters": {
-        "bentoCollected": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BentoCollected",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -813,39 +867,57 @@
             }
           }
         },
-        "isSessionActive": {
+        "isCompleted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsSessionActive",
+          "displayName": "IsCompleted",
           "required": false,
           "typeClasses": []
         },
-        "masksDodged": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "MasksDodged",
-          "required": false,
-          "typeClasses": []
-        },
-        "scoreValue": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ScoreValue",
-          "required": false,
-          "typeClasses": []
-        },
-        "sessionIdentifier": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SessionIdentifier",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "score": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "Score",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SessionName",
+          "required": true,
+          "typeClasses": []
+        },
+        "startedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "StartedAt",
           "required": true,
           "typeClasses": []
         },
@@ -873,7 +945,7 @@
     },
     "trigger-agent-loop": {
       "apiName": "trigger-agent-loop",
-      "description": "Initiates a LangGraph agent-driven quality improvement loop via the /xrpc/ endpoint.",
+      "description": "Initiates a LangGraph agent quality loop via the /xrpc endpoint, starting iteration tracking and validation digest computation.",
       "displayName": "Trigger Agent Loop",
       "operations": [
         {
@@ -882,6 +954,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -971,12 +1052,12 @@
             }
           }
         },
-        "isLoopComplete": {
+        "isConverged": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsLoopComplete",
+          "displayName": "IsConverged",
           "required": false,
           "typeClasses": []
         },
@@ -989,30 +1070,12 @@
           "required": true,
           "typeClasses": []
         },
-        "lastPayloadHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LastPayloadHash",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastRunAt": {
+        "loopStartedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastRunAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "loopIdentifier": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LoopIdentifier",
+          "displayName": "LoopStartedAt",
           "required": true,
           "typeClasses": []
         },
@@ -1023,6 +1086,24 @@
           "description": "",
           "displayName": "MaxIterations",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1050,117 +1131,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-gameya under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AgentQualityLoop": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1169,12 +1242,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "qualityGateRun",
+          "apiName": "hostingDeployment",
           "cardinality": "ONE",
-          "displayName": "qualityGateRun",
+          "displayName": "hostingDeployment",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.QualityGateRun.quality-gate-triggers-agent-loop.AgentQualityLoop",
-          "objectTypeApiName": "QualityGateRun",
+          "linkTypeRid": "ri.WorkerDeployment.deployment-hosts-agent-loop.AgentQualityLoop",
+          "objectTypeApiName": "WorkerDeployment",
           "status": "ACTIVE"
         }
       ],
@@ -1182,7 +1255,7 @@
         "aliases": [],
         "apiName": "AgentQualityLoop",
         "datasources": [],
-        "description": "A LangGraph-driven agent loop that iteratively improves game quality via the /xrpc/ endpoint.",
+        "description": "A LangGraph-driven agent loop that iteratively evaluates and improves game quality via the /xrpc endpoint.",
         "displayName": "Agent Quality Loop",
         "icon": {
           "color": "#2D72D2",
@@ -1192,6 +1265,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AgentQualityLoop.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1252,12 +1337,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isLoopComplete": {
+          "isConverged": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsLoopComplete",
-            "rid": "ri.AgentQualityLoop.isLoopComplete",
+            "displayName": "IsConverged",
+            "rid": "ri.AgentQualityLoop.isConverged",
             "status": {
               "type": "active"
             },
@@ -1276,36 +1361,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastPayloadHash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LastPayloadHash",
-            "rid": "ri.AgentQualityLoop.lastPayloadHash",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastRunAt": {
+          "loopStartedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastRunAt",
-            "rid": "ri.AgentQualityLoop.lastRunAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "loopIdentifier": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LoopIdentifier",
-            "rid": "ri.AgentQualityLoop.loopIdentifier",
+            "displayName": "LoopStartedAt",
+            "rid": "ri.AgentQualityLoop.loopStartedAt",
             "status": {
               "type": "active"
             },
@@ -1318,6 +1379,30 @@
             },
             "displayName": "MaxIterations",
             "rid": "ri.AgentQualityLoop.maxIterations",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AgentQualityLoop.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AgentQualityLoop.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1358,7 +1443,7 @@
     "ArcadeGameSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1367,11 +1452,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "sessions",
+          "apiName": "renderStages",
           "cardinality": "MANY",
-          "displayName": "sessions",
-          "linkTypeRid": "ri.ArcadeGameSession.session-belongs-to-deployment.WorkerDeployment",
-          "objectTypeApiName": "WorkerDeployment",
+          "displayName": "renderStages",
+          "linkTypeRid": "ri.ArcadeGameSession.session-has-render-stage.CanvasRenderStage",
+          "objectTypeApiName": "CanvasRenderStage",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "qualityGateRuns",
+          "cardinality": "MANY",
+          "displayName": "qualityGateRuns",
+          "linkTypeRid": "ri.ArcadeGameSession.session-triggers-quality-gate.QualityGateRun",
+          "objectTypeApiName": "QualityGateRun",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.gameya-arcade-ontology-to-repository-anchor.ArcadeGameSession",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.gameya-arcade-ontology-to-canonical-parent.ArcadeGameSession",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1379,7 +1490,7 @@
         "aliases": [],
         "apiName": "ArcadeGameSession",
         "datasources": [],
-        "description": "A single play-through of Sky Bento Dash, tracking stage progression and scoring.",
+        "description": "A single play session of Sky Bento Dash, tracking stage progression and player state.",
         "displayName": "Arcade Game Session",
         "icon": {
           "color": "#2D72D2",
@@ -1389,12 +1500,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bentoCollected": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "BentoCollected",
-            "rid": "ri.ArcadeGameSession.bentoCollected",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ArcadeGameSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1473,48 +1584,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSessionActive": {
+          "isCompleted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSessionActive",
-            "rid": "ri.ArcadeGameSession.isSessionActive",
+            "displayName": "IsCompleted",
+            "rid": "ri.ArcadeGameSession.isCompleted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "masksDodged": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "MasksDodged",
-            "rid": "ri.ArcadeGameSession.masksDodged",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "scoreValue": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ScoreValue",
-            "rid": "ri.ArcadeGameSession.scoreValue",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sessionIdentifier": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionIdentifier",
-            "rid": "ri.ArcadeGameSession.sessionIdentifier",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ArcadeGameSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ArcadeGameSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "score": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "Score",
+            "rid": "ri.ArcadeGameSession.score",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SessionName",
+            "rid": "ri.ArcadeGameSession.sessionName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StartedAt",
+            "rid": "ri.ArcadeGameSession.startedAt",
             "status": {
               "type": "active"
             },
@@ -1555,7 +1690,7 @@
     "BlueprintRegistryEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1567,7 +1702,7 @@
           "apiName": "coveredDeployments",
           "cardinality": "MANY",
           "displayName": "coveredDeployments",
-          "linkTypeRid": "ri.BlueprintRegistryEntry.blueprint-covers-deployment.WorkerDeployment",
+          "linkTypeRid": "ri.BlueprintRegistryEntry.blueprint-entry-covers-deployment.WorkerDeployment",
           "objectTypeApiName": "WorkerDeployment",
           "status": "ACTIVE"
         }
@@ -1576,7 +1711,7 @@
         "aliases": [],
         "apiName": "BlueprintRegistryEntry",
         "datasources": [],
-        "description": "A registry entry in the itonami blueprint system classifying the gameya application.",
+        "description": "A catalog entry linking a blueprint to ISIC Rev.5 classification and domain metadata.",
         "displayName": "Blueprint Registry Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1586,24 +1721,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "blueprintIdentifier": {
+          "blueprintId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BlueprintIdentifier",
-            "rid": "ri.BlueprintRegistryEntry.blueprintIdentifier",
+            "displayName": "BlueprintId",
+            "rid": "ri.BlueprintRegistryEntry.blueprintId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "blueprintName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BlueprintName",
-            "rid": "ri.BlueprintRegistryEntry.blueprintName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BlueprintRegistryEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1622,12 +1757,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "domainCategory": {
+          "domainSlug": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DomainCategory",
-            "rid": "ri.BlueprintRegistryEntry.domainCategory",
+            "displayName": "DomainSlug",
+            "rid": "ri.BlueprintRegistryEntry.domainSlug",
             "status": {
               "type": "active"
             },
@@ -1694,6 +1829,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BlueprintRegistryEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "registeredAt": {
             "dataType": {
               "type": "timestamp"
@@ -1706,12 +1853,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceRevision": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceRevision",
-            "rid": "ri.BlueprintRegistryEntry.sourceRevision",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BlueprintRegistryEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1752,7 +1899,7 @@
     "CanvasRenderStage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1761,12 +1908,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "deployment",
+          "apiName": "parentSession",
           "cardinality": "ONE",
-          "displayName": "deployment",
+          "displayName": "parentSession",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkerDeployment.deployment-contains-stage.CanvasRenderStage",
-          "objectTypeApiName": "WorkerDeployment",
+          "linkTypeRid": "ri.ArcadeGameSession.session-has-render-stage.CanvasRenderStage",
+          "objectTypeApiName": "ArcadeGameSession",
           "status": "ACTIVE"
         }
       ],
@@ -1774,7 +1921,7 @@
         "aliases": [],
         "apiName": "CanvasRenderStage",
         "datasources": [],
-        "description": "A stage in the three-stage side-scroller canvas rendering loop.",
+        "description": "A discrete rendering stage within the game canvas loop, corresponding to one of the three side-scroller phases.",
         "displayName": "Canvas Render Stage",
         "icon": {
           "color": "#2D72D2",
@@ -1784,12 +1931,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "canvasLoopFrameCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "CanvasLoopFrameCount",
-            "rid": "ri.CanvasRenderStage.canvasLoopFrameCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CanvasRenderStage.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1856,48 +2003,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isStageUnlocked": {
+          "isRenderComplete": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsStageUnlocked",
-            "rid": "ri.CanvasRenderStage.isStageUnlocked",
+            "displayName": "IsRenderComplete",
+            "rid": "ri.CanvasRenderStage.isRenderComplete",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stageIdentifier": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StageIdentifier",
-            "rid": "ri.CanvasRenderStage.stageIdentifier",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CanvasRenderStage.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stageName": {
+          "renderedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RenderedAt",
+            "rid": "ri.CanvasRenderStage.renderedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StageName",
-            "rid": "ri.CanvasRenderStage.stageName",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CanvasRenderStage.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stageNumber": {
+          "stageIndex": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "StageNumber",
-            "rid": "ri.CanvasRenderStage.stageNumber",
+            "displayName": "StageIndex",
+            "rid": "ri.CanvasRenderStage.stageIndex",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stageLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StageLabel",
+            "rid": "ri.CanvasRenderStage.stageLabel",
             "status": {
               "type": "active"
             },
@@ -1938,7 +2109,7 @@
     "QualityGateRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1947,20 +2118,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "deployment",
+          "apiName": "sourceSession",
           "cardinality": "ONE",
-          "displayName": "deployment",
+          "displayName": "sourceSession",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkerDeployment.deployment-has-quality-gate.QualityGateRun",
-          "objectTypeApiName": "WorkerDeployment",
+          "linkTypeRid": "ri.ArcadeGameSession.session-triggers-quality-gate.QualityGateRun",
+          "objectTypeApiName": "ArcadeGameSession",
           "status": "ACTIVE"
         },
         {
-          "apiName": "agentLoops",
+          "apiName": "validatedDeployments",
           "cardinality": "MANY",
-          "displayName": "agentLoops",
-          "linkTypeRid": "ri.QualityGateRun.quality-gate-triggers-agent-loop.AgentQualityLoop",
-          "objectTypeApiName": "AgentQualityLoop",
+          "displayName": "validatedDeployments",
+          "linkTypeRid": "ri.QualityGateRun.quality-gate-validates-deployment.WorkerDeployment",
+          "objectTypeApiName": "WorkerDeployment",
           "status": "ACTIVE"
         }
       ],
@@ -1968,7 +2139,7 @@
         "aliases": [],
         "apiName": "QualityGateRun",
         "datasources": [],
-        "description": "A single execution of the quality-gate pipeline for the gameya application.",
+        "description": "A single execution of the quality gate script validating desktop, mobile, and all-clear screenshots.",
         "displayName": "Quality Gate Run",
         "icon": {
           "color": "#2D72D2",
@@ -1978,12 +2149,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allClearScreenshotPath": {
+          "allClearScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AllClearScore",
+            "rid": "ri.QualityGateRun.allClearScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AllClearScreenshotPath",
-            "rid": "ri.QualityGateRun.allClearScreenshotPath",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.QualityGateRun.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2002,12 +2185,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "desktopScreenshotPath": {
+          "desktopScore": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "DesktopScreenshotPath",
-            "rid": "ri.QualityGateRun.desktopScreenshotPath",
+            "displayName": "DesktopScore",
+            "rid": "ri.QualityGateRun.desktopScore",
             "status": {
               "type": "active"
             },
@@ -2050,18 +2233,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gateStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GateStatus",
-            "rid": "ri.QualityGateRun.gateStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2074,36 +2245,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mobileScreenshotPath": {
+          "mobileScore": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "MobileScreenshotPath",
-            "rid": "ri.QualityGateRun.mobileScreenshotPath",
+            "displayName": "MobileScore",
+            "rid": "ri.QualityGateRun.mobileScore",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runIdentifier": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunIdentifier",
-            "rid": "ri.QualityGateRun.runIdentifier",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.QualityGateRun.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "summaryJsonPath": {
+          "passed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Passed",
+            "rid": "ri.QualityGateRun.passed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SummaryJsonPath",
-            "rid": "ri.QualityGateRun.summaryJsonPath",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.QualityGateRun.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "runTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RunTimestamp",
+            "rid": "ri.QualityGateRun.runTimestamp",
             "status": {
               "type": "active"
             },
@@ -2144,7 +2339,7 @@
     "WorkerDeployment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2153,36 +2348,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "deployment",
+          "apiName": "validatingRun",
           "cardinality": "ONE",
-          "displayName": "deployment",
+          "displayName": "validatingRun",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ArcadeGameSession.session-belongs-to-deployment.WorkerDeployment",
-          "objectTypeApiName": "ArcadeGameSession",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "qualityGateRuns",
-          "cardinality": "MANY",
-          "displayName": "qualityGateRuns",
-          "linkTypeRid": "ri.WorkerDeployment.deployment-has-quality-gate.QualityGateRun",
+          "linkTypeRid": "ri.QualityGateRun.quality-gate-validates-deployment.WorkerDeployment",
           "objectTypeApiName": "QualityGateRun",
           "status": "ACTIVE"
         },
         {
-          "apiName": "renderStages",
+          "apiName": "agentLoops",
           "cardinality": "MANY",
-          "displayName": "renderStages",
-          "linkTypeRid": "ri.WorkerDeployment.deployment-contains-stage.CanvasRenderStage",
-          "objectTypeApiName": "CanvasRenderStage",
+          "displayName": "agentLoops",
+          "linkTypeRid": "ri.WorkerDeployment.deployment-hosts-agent-loop.AgentQualityLoop",
+          "objectTypeApiName": "AgentQualityLoop",
           "status": "ACTIVE"
         },
         {
-          "apiName": "blueprintEntry",
+          "apiName": "coveringEntry",
           "cardinality": "ONE",
-          "displayName": "blueprintEntry",
+          "displayName": "coveringEntry",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BlueprintRegistryEntry.blueprint-covers-deployment.WorkerDeployment",
+          "linkTypeRid": "ri.BlueprintRegistryEntry.blueprint-entry-covers-deployment.WorkerDeployment",
           "objectTypeApiName": "BlueprintRegistryEntry",
           "status": "ACTIVE"
         }
@@ -2191,7 +2378,7 @@
         "aliases": [],
         "apiName": "WorkerDeployment",
         "datasources": [],
-        "description": "A Cloudflare Worker deployment artifact serving the gameya application.",
+        "description": "A Cloudflare Worker deployment artifact tracking build, deploy, and runtime state.",
         "displayName": "Worker Deployment",
         "icon": {
           "color": "#2D72D2",
@@ -2201,12 +2388,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bundleSizeBytes": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "BundleSizeBytes",
-            "rid": "ri.WorkerDeployment.bundleSizeBytes",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkerDeployment.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2237,12 +2424,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deploymentIdentifier": {
+          "deploymentName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeploymentIdentifier",
-            "rid": "ri.WorkerDeployment.deploymentIdentifier",
+            "displayName": "DeploymentName",
+            "rid": "ri.WorkerDeployment.deploymentName",
             "status": {
               "type": "active"
             },
@@ -2273,12 +2460,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryPointPath": {
+          "entrypointPath": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntryPointPath",
-            "rid": "ri.WorkerDeployment.entryPointPath",
+            "displayName": "EntrypointPath",
+            "rid": "ri.WorkerDeployment.entrypointPath",
             "status": {
               "type": "active"
             },
@@ -2309,12 +2496,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeployed": {
+          "isLive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDeployed",
-            "rid": "ri.WorkerDeployment.isDeployed",
+            "displayName": "IsLive",
+            "rid": "ri.WorkerDeployment.isLive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkerDeployment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkerDeployment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2344,18 +2555,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workerName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkerName",
-            "rid": "ri.WorkerDeployment.workerName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.WorkerDeployment",
@@ -2363,54 +2562,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "gameyaArcadeOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "gameyaArcadeOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.gameya-arcade-ontology-to-repository-anchor.ArcadeGameSession",
+          "objectTypeApiName": "ArcadeGameSession",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "gameyaArcadeOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "gameyaArcadeOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.gameya-arcade-ontology-to-canonical-parent.ArcadeGameSession",
+          "objectTypeApiName": "ArcadeGameSession",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiGameya",
-    "description": "Ontology for the Sky Bento Dash browser arcade game, its Cloudflare Worker deployment, quality-gate pipeline, and agent-driven quality loop.",
+    "description": "Ontology for the Sky Bento Dash browser arcade game pipeline — sessions, canvas render stages, quality gate runs, blueprint registry entries, worker deployments, and agent quality loops.",
     "displayName": "Gameya Arcade Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-gameya-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

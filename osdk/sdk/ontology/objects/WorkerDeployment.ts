@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ArcadeGameSession } from './ArcadeGameSession.js';
 import type { QualityGateRun } from './QualityGateRun.js';
-import type { CanvasRenderStage } from './CanvasRenderStage.js';
+import type { AgentQualityLoop } from './AgentQualityLoop.js';
 import type { BlueprintRegistryEntry } from './BlueprintRegistryEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -20,34 +19,34 @@ import type {
 
 export namespace WorkerDeployment {
   export type PropertyKeys =
-    | 'bundleSizeBytes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'deployedAt'
-    | 'deploymentIdentifier'
+    | 'deploymentName'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryPointPath'
+    | 'entrypointPath'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployed'
+    | 'isLive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workerName';
+    | 'validationDigest';
 
   export interface Links {
-    readonly blueprintEntry: $SingleLinkAccessor<BlueprintRegistryEntry>;
-    readonly deployment: $SingleLinkAccessor<ArcadeGameSession>;
-    readonly qualityGateRuns: QualityGateRun.ObjectSet;
-    readonly renderStages: CanvasRenderStage.ObjectSet;
+    readonly agentLoops: AgentQualityLoop.ObjectSet;
+    readonly coveringEntry: $SingleLinkAccessor<BlueprintRegistryEntry>;
+    readonly validatingRun: $SingleLinkAccessor<QualityGateRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BundleSizeBytes'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bundleSizeBytes: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,9 +62,9 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'DeploymentIdentifier'
+     *   display name: 'DeploymentName'
      */
-    readonly deploymentIdentifier: $PropType['string'] | undefined;
+    readonly deploymentName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +80,9 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'EntryPointPath'
+     *   display name: 'EntrypointPath'
      */
-    readonly entryPointPath: $PropType['string'] | undefined;
+    readonly entrypointPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +98,21 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
+     *   display name: 'IsLive'
      */
-    readonly isDeployed: $PropType['boolean'] | undefined;
+    readonly isLive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,12 +125,6 @@ export namespace WorkerDeployment {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkerName'
-     */
-    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -150,7 +155,7 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     strictProps: WorkerDeployment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkerDeployment';
-    description: 'A Cloudflare Worker deployment artifact serving the gameya application.';
+    description: 'A Cloudflare Worker deployment artifact tracking build, deploy, and runtime state.';
     displayName: 'Worker Deployment';
     icon: {
       type: 'blueprint';
@@ -159,16 +164,15 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blueprintEntry: $ObjectMetadata.Link<BlueprintRegistryEntry, false>;
-      deployment: $ObjectMetadata.Link<ArcadeGameSession, false>;
-      qualityGateRuns: $ObjectMetadata.Link<QualityGateRun, true>;
-      renderStages: $ObjectMetadata.Link<CanvasRenderStage, true>;
+      agentLoops: $ObjectMetadata.Link<AgentQualityLoop, true>;
+      coveringEntry: $ObjectMetadata.Link<BlueprintRegistryEntry, false>;
+      validatingRun: $ObjectMetadata.Link<QualityGateRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,9 +181,9 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BundleSizeBytes'
+       *   display name: 'CanonicalTargetId'
        */
-      bundleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +199,9 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeploymentIdentifier'
+       *   display name: 'DeploymentName'
        */
-      deploymentIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      deploymentName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,9 +217,9 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryPointPath'
+       *   display name: 'EntrypointPath'
        */
-      entryPointPath: $PropertyDef<'string', 'nullable', 'single'>;
+      entrypointPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,9 +235,21 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
+       *   display name: 'IsLive'
        */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,12 +262,6 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkerName'
-       */
-      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WorkerDeployment';
     status: 'ACTIVE';

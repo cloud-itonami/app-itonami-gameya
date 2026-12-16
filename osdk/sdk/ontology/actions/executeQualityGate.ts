@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeQualityGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    allClearScreenshotPath: {
-      displayName: 'AllClearScreenshotPath';
+    allClearScore: {
+      displayName: 'AllClearScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -23,11 +29,11 @@ export namespace executeQualityGate {
       nullable: false;
       type: 'timestamp';
     };
-    desktopScreenshotPath: {
-      displayName: 'DesktopScreenshotPath';
+    desktopScore: {
+      displayName: 'DesktopScore';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,35 +53,41 @@ export namespace executeQualityGate {
       nullable: false;
       type: 'string';
     };
-    gateStatus: {
-      displayName: 'GateStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    mobileScreenshotPath: {
-      displayName: 'MobileScreenshotPath';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    runIdentifier: {
-      displayName: 'RunIdentifier';
+    mobileScore: {
+      displayName: 'MobileScore';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
     };
-    summaryJsonPath: {
-      displayName: 'SummaryJsonPath';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    passed: {
+      displayName: 'Passed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runTimestamp: {
+      displayName: 'RunTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +104,16 @@ export namespace executeQualityGate {
   };
 
   /**
-   * Runs the quality-gate.mjs script to capture desktop, mobile, and all-clear screenshots and produce a summary JSON.
+   * Runs the quality gate script against desktop, mobile, and all-clear screenshots, recording scores and pass/fail status.
    */
   export interface Params {
-    readonly allClearScreenshotPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly allClearScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly desktopScreenshotPath: ActionParam.PrimitiveType<'string'>;
+    readonly desktopScore: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,15 +121,17 @@ export namespace executeQualityGate {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gateStatus: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly mobileScreenshotPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly mobileScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly runIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly summaryJsonPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly passed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace executeQualityGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the quality-gate.mjs script to capture desktop, mobile, and all-clear screenshots and produce a summary JSON.
+     * Runs the quality gate script against desktop, mobile, and all-clear screenshots, recording scores and pass/fail status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeQualityGate.Params,
@@ -140,30 +156,32 @@ export namespace executeQualityGate {
 }
 
 /**
- * Runs the quality-gate.mjs script to capture desktop, mobile, and all-clear screenshots and produce a summary JSON.
+ * Runs the quality gate script against desktop, mobile, and all-clear screenshots, recording scores and pass/fail status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [allClearScreenshotPath]
+ * @param {ActionParam.PrimitiveType<"double">} [allClearScore]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} desktopScreenshotPath
+ * @param {ActionParam.PrimitiveType<"double">} desktopScore
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} gateStatus
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [mobileScreenshotPath]
- * @param {ActionParam.PrimitiveType<"string">} runIdentifier
- * @param {ActionParam.PrimitiveType<"string">} [summaryJsonPath]
+ * @param {ActionParam.PrimitiveType<"double">} mobileScore
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} [passed]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} runTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executeQualityGate extends ActionDefinition<executeQualityGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeQualityGate';
-    description: 'Runs the quality-gate.mjs script to capture desktop, mobile, and all-clear screenshots and produce a summary JSON.';
+    description: 'Runs the quality gate script against desktop, mobile, and all-clear screenshots, recording scores and pass/fail status.';
     displayName: 'Execute Quality Gate';
     modifiedEntities: {
       QualityGateRun: {

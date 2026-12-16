@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-gameya under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,97 +128,24 @@ export const objArcadeGameSession = defineObject({
   apiName: "ArcadeGameSession",
   displayName: "Arcade Game Session",
   pluralDisplayName: "Arcade Game Sessions",
-  description: "A single play-through of Sky Bento Dash, tracking stage progression and scoring.",
+  description: "A single play session of Sky Bento Dash, tracking stage progression and player state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sessionIdentifier: str(),
+    sessionName: str(),
+    startedAt: ts(),
     currentStage: int(),
-    bentoCollected: int(),
-    masksDodged: int(),
-    scoreValue: dbl(),
-    isSessionActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objWorkerDeployment = defineObject({
-  apiName: "WorkerDeployment",
-  displayName: "Worker Deployment",
-  pluralDisplayName: "Worker Deployments",
-  description: "A Cloudflare Worker deployment artifact serving the gameya application.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    deploymentIdentifier: str(),
-    workerName: str(),
-    entryPointPath: str(),
-    isDeployed: bool(),
-    deployedAt: ts(),
-    bundleSizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objQualityGateRun = defineObject({
-  apiName: "QualityGateRun",
-  displayName: "Quality Gate Run",
-  pluralDisplayName: "Quality Gate Runs",
-  description: "A single execution of the quality-gate pipeline for the gameya application.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    runIdentifier: str(),
-    gateStatus: str(),
-    desktopScreenshotPath: str(),
-    mobileScreenshotPath: str(),
-    allClearScreenshotPath: str(),
-    summaryJsonPath: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAgentQualityLoop = defineObject({
-  apiName: "AgentQualityLoop",
-  displayName: "Agent Quality Loop",
-  pluralDisplayName: "Agent Quality Loops",
-  description: "A LangGraph-driven agent loop that iteratively improves game quality via the /xrpc/ endpoint.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    loopIdentifier: str(),
-    iterationCount: int(),
-    maxIterations: int(),
-    isLoopComplete: bool(),
-    lastPayloadHash: str(),
-    lastRunAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    score: int(),
+    isCompleted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,21 +155,50 @@ export const objCanvasRenderStage = defineObject({
   apiName: "CanvasRenderStage",
   displayName: "Canvas Render Stage",
   pluralDisplayName: "Canvas Render Stages",
-  description: "A stage in the three-stage side-scroller canvas rendering loop.",
+  description: "A discrete rendering stage within the game canvas loop, corresponding to one of the three side-scroller phases.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    stageIdentifier: str(),
-    stageNumber: int(),
-    stageName: str(),
-    isStageUnlocked: bool(),
-    canvasLoopFrameCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    stageIndex: int(),
+    stageLabel: str(),
+    renderedAt: ts(),
+    isRenderComplete: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objQualityGateRun = defineObject({
+  apiName: "QualityGateRun",
+  displayName: "Quality Gate Run",
+  pluralDisplayName: "Quality Gate Runs",
+  description: "A single execution of the quality gate script validating desktop, mobile, and all-clear screenshots.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    runTimestamp: ts(),
+    desktopScore: dbl(),
+    mobileScore: dbl(),
+    allClearScore: dbl(),
+    passed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -208,100 +208,84 @@ export const objBlueprintRegistryEntry = defineObject({
   apiName: "BlueprintRegistryEntry",
   displayName: "Blueprint Registry Entry",
   pluralDisplayName: "Blueprint Registry Entrys",
-  description: "A registry entry in the itonami blueprint system classifying the gameya application.",
+  description: "A catalog entry linking a blueprint to ISIC Rev.5 classification and domain metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    blueprintIdentifier: str(),
-    blueprintName: str(),
+    blueprintId: str(),
     isicRev5Code: str(),
-    domainCategory: str(),
-    sourceRevision: str(),
+    domainSlug: str(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSessionBelongsToDeployment = defineLink({
-  apiName: "sessionBelongsToDeployment",
+export const objWorkerDeployment = defineObject({
+  apiName: "WorkerDeployment",
+  displayName: "Worker Deployment",
+  pluralDisplayName: "Worker Deployments",
+  description: "A Cloudflare Worker deployment artifact tracking build, deploy, and runtime state.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    deploymentName: str(),
+    deployedAt: ts(),
+    entrypointPath: str(),
+    isLive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAgentQualityLoop = defineObject({
+  apiName: "AgentQualityLoop",
+  displayName: "Agent Quality Loop",
+  pluralDisplayName: "Agent Quality Loops",
+  description: "A LangGraph-driven agent loop that iteratively evaluates and improves game quality via the /xrpc endpoint.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    loopStartedAt: ts(),
+    iterationCount: int(),
+    maxIterations: int(),
+    isConverged: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkSessionHasRenderStage = defineLink({
+  apiName: "sessionHasRenderStage",
   one: {
     object: objArcadeGameSession,
-    metadata: {
-      apiName: "sessions",
-      displayName: "sessions",
-      pluralDisplayName: "sessions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objWorkerDeployment,
-    metadata: {
-      apiName: "deployment",
-      displayName: "deployment",
-      pluralDisplayName: "deployment",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeploymentHasQualityGate = defineLink({
-  apiName: "deploymentHasQualityGate",
-  one: {
-    object: objWorkerDeployment,
-    metadata: {
-      apiName: "qualityGateRuns",
-      displayName: "qualityGateRuns",
-      pluralDisplayName: "qualityGateRuns",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objQualityGateRun,
-    metadata: {
-      apiName: "deployment",
-      displayName: "deployment",
-      pluralDisplayName: "deployment",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkQualityGateTriggersAgentLoop = defineLink({
-  apiName: "qualityGateTriggersAgentLoop",
-  one: {
-    object: objQualityGateRun,
-    metadata: {
-      apiName: "agentLoops",
-      displayName: "agentLoops",
-      pluralDisplayName: "agentLoops",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAgentQualityLoop,
-    metadata: {
-      apiName: "qualityGateRun",
-      displayName: "qualityGateRun",
-      pluralDisplayName: "qualityGateRun",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeploymentContainsStage = defineLink({
-  apiName: "deploymentContainsStage",
-  one: {
-    object: objWorkerDeployment,
     metadata: {
       apiName: "renderStages",
       displayName: "renderStages",
@@ -312,17 +296,86 @@ export const linkDeploymentContainsStage = defineLink({
   toMany: {
     object: objCanvasRenderStage,
     metadata: {
-      apiName: "deployment",
-      displayName: "deployment",
-      pluralDisplayName: "deployment",
+      apiName: "parentSession",
+      displayName: "parentSession",
+      pluralDisplayName: "parentSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBlueprintCoversDeployment = defineLink({
-  apiName: "blueprintCoversDeployment",
+export const linkSessionTriggersQualityGate = defineLink({
+  apiName: "sessionTriggersQualityGate",
+  one: {
+    object: objArcadeGameSession,
+    metadata: {
+      apiName: "qualityGateRuns",
+      displayName: "qualityGateRuns",
+      pluralDisplayName: "qualityGateRuns",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objQualityGateRun,
+    metadata: {
+      apiName: "sourceSession",
+      displayName: "sourceSession",
+      pluralDisplayName: "sourceSession",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkQualityGateValidatesDeployment = defineLink({
+  apiName: "qualityGateValidatesDeployment",
+  one: {
+    object: objQualityGateRun,
+    metadata: {
+      apiName: "validatedDeployments",
+      displayName: "validatedDeployments",
+      pluralDisplayName: "validatedDeployments",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkerDeployment,
+    metadata: {
+      apiName: "validatingRun",
+      displayName: "validatingRun",
+      pluralDisplayName: "validatingRun",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDeploymentHostsAgentLoop = defineLink({
+  apiName: "deploymentHostsAgentLoop",
+  one: {
+    object: objWorkerDeployment,
+    metadata: {
+      apiName: "agentLoops",
+      displayName: "agentLoops",
+      pluralDisplayName: "agentLoops",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAgentQualityLoop,
+    metadata: {
+      apiName: "hostingDeployment",
+      displayName: "hostingDeployment",
+      pluralDisplayName: "hostingDeployment",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBlueprintEntryCoversDeployment = defineLink({
+  apiName: "blueprintEntryCoversDeployment",
   one: {
     object: objBlueprintRegistryEntry,
     metadata: {
@@ -335,26 +388,72 @@ export const linkBlueprintCoversDeployment = defineLink({
   toMany: {
     object: objWorkerDeployment,
     metadata: {
-      apiName: "blueprintEntry",
-      displayName: "blueprintEntry",
-      pluralDisplayName: "blueprintEntry",
+      apiName: "coveringEntry",
+      displayName: "coveringEntry",
+      pluralDisplayName: "coveringEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "gameyaArcadeOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "gameyaArcadeOntologyGovernedRecords",
+      displayName: "gameyaArcadeOntologyGovernedRecords",
+      pluralDisplayName: "gameyaArcadeOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objArcadeGameSession,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "gameyaArcadeOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "gameyaArcadeOntologyDomainItems",
+      displayName: "gameyaArcadeOntologyDomainItems",
+      pluralDisplayName: "gameyaArcadeOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objArcadeGameSession,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionStartGameyaSession = defineCreateObjectAction({
   objectType: objArcadeGameSession,
   apiName: "start-gameya-session",
   displayName: "Start Gameya Session",
-  description: "Initiates a new play-through of Sky Bento Dash, creating a session record and setting the initial stage to 1.",
+  description: "Creates and initiates a new Sky Bento Dash play session, setting currentStage to 0 and isCompleted to false.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sessionIdentifier: reqStr(),
+    sessionName: reqStr(),
+    startedAt: reqTs(),
     currentStage: reqInt(),
-    bentoCollected: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -367,13 +466,13 @@ export const actionAdvanceCanvasStage = defineCreateObjectAction({
   objectType: objCanvasRenderStage,
   apiName: "advance-canvas-stage",
   displayName: "Advance Canvas Stage",
-  description: "Progresses to the next stage in the three-stage side-scroller, unlocking the subsequent stage if the current one is cleared.",
+  description: "Marks the next render stage as complete and increments the parent session's currentStage.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    stageIdentifier: reqStr(),
-    stageNumber: reqInt(),
-    stageName: reqStr(),
+    stageIndex: reqInt(),
+    stageLabel: reqStr(),
+    renderedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -386,51 +485,13 @@ export const actionExecuteQualityGate = defineCreateObjectAction({
   objectType: objQualityGateRun,
   apiName: "execute-quality-gate",
   displayName: "Execute Quality Gate",
-  description: "Runs the quality-gate.mjs script to capture desktop, mobile, and all-clear screenshots and produce a summary JSON.",
+  description: "Runs the quality gate script against desktop, mobile, and all-clear screenshots, recording scores and pass/fail status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    runIdentifier: reqStr(),
-    gateStatus: reqStr(),
-    desktopScreenshotPath: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionTriggerAgentLoop = defineCreateObjectAction({
-  objectType: objAgentQualityLoop,
-  apiName: "trigger-agent-loop",
-  displayName: "Trigger Agent Loop",
-  description: "Initiates a LangGraph agent-driven quality improvement loop via the /xrpc/ endpoint.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    loopIdentifier: reqStr(),
-    iterationCount: reqInt(),
-    maxIterations: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeployWorkerArtifact = defineCreateObjectAction({
-  objectType: objWorkerDeployment,
-  apiName: "deploy-worker-artifact",
-  displayName: "Deploy Worker Artifact",
-  description: "Pushes the app.ts bundle to Cloudflare Workers, updating the deployment record with the new bundle size and timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    deploymentIdentifier: reqStr(),
-    workerName: reqStr(),
-    entryPointPath: reqStr(),
+    runTimestamp: reqTs(),
+    desktopScore: reqDbl(),
+    mobileScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -443,13 +504,51 @@ export const actionRegisterBlueprintEntry = defineCreateObjectAction({
   objectType: objBlueprintRegistryEntry,
   apiName: "register-blueprint-entry",
   displayName: "Register Blueprint Entry",
-  description: "Registers or updates a blueprint entry in the itonami registry with ISIC Rev.5 classification and domain metadata.",
+  description: "Adds a new blueprint to the registry catalog with ISIC Rev.5 classification and domain metadata.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    blueprintIdentifier: reqStr(),
-    blueprintName: reqStr(),
+    blueprintId: reqStr(),
     isicRev5Code: reqStr(),
+    domainSlug: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeployWorkerArtifact = defineCreateObjectAction({
+  objectType: objWorkerDeployment,
+  apiName: "deploy-worker-artifact",
+  displayName: "Deploy Worker Artifact",
+  description: "Pushes a new worker build to Cloudflare Workers, setting isLive to true and recording the deployment timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    deploymentName: reqStr(),
+    deployedAt: reqTs(),
+    entrypointPath: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionTriggerAgentLoop = defineCreateObjectAction({
+  objectType: objAgentQualityLoop,
+  apiName: "trigger-agent-loop",
+  displayName: "Trigger Agent Loop",
+  description: "Initiates a LangGraph agent quality loop via the /xrpc endpoint, starting iteration tracking and validation digest computation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    loopStartedAt: reqTs(),
+    iterationCount: reqInt(),
+    maxIterations: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
